@@ -29,11 +29,11 @@
 | Unit + integration      | `pnpm test` (Vitest)                        | PASS — **59 / 59** в 4 файлах                                                              |
 | Production build        | `pnpm build`                                | PASS — статический экспорт маршрутов `/`, `/_not-found`, `/icon.svg`; First Load JS 142 kB |
 | E2E локально            | `npx playwright test` (Chromium + Firefox)  | PASS — **62 / 62** (31 тест × 2 браузера)                                                  |
-| E2E в CI                | GitHub Actions, Chromium + Firefox + WebKit | PASS — см. раздел 5                                                                        |
+| E2E в CI                | GitHub Actions, Chromium + Firefox + WebKit | PASS — **93 / 93** (31 × 3), 0 failed, 0 flaky; см. раздел 5                               |
 | CI quality job          | GitHub Actions                              | PASS — см. раздел 5                                                                        |
 | Deploy to GitHub Pages  | GitHub Actions                              | PASS — см. раздел 5                                                                        |
 | Public smoke            | `node scripts/smoke-public.mjs`             | PASS — **31 / 31**                                                                         |
-| Доступность             | axe-core 4.14.1 (WCAG 2.0/2.1/2.2 A/AA)     | 0 нарушений (original и proposal-ready, settled state)                                     |
+| Доступность             | axe-core (WCAG 2.0/2.1/2.2 A/AA)            | 0 нарушений serious/critical (original и proposal-ready)                                   |
 | Аудит зависимостей      | `pnpm audit`                                | 0 уязвимостей (prod и dev)                                                                 |
 | Поиск опасных паттернов | `git grep`                                  | `dangerouslySetInnerHTML` и `eval(` в `src/` не используются                               |
 | Скриншоты               | `scripts/capture-screenshots.mjs`           | 15 PNG сняты с production-сборки                                                           |
@@ -81,7 +81,19 @@ WebKit: локально не запускался (в окружении не �
 
 Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml).
 
-<!-- CI_RESULTS -->
+| Workflow               | Run                                                                                    | Коммит    | Результат                                                                                                                                                                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI                     | [`50771755940`](https://github.com/MohamadAkra1/buyer-portal/actions/runs/50771755940) | `399537e` | **success**: job «Lint, types, unit & integration tests, build» — success (format, lint, typecheck, Vitest 4 файла / 59 тестов, production build на Next.js 15.5.31); job «E2E (Chromium, Firefox, WebKit)» — **93 passed** (31 тест × 3 браузера), 0 failed, 0 flaky |
+| Deploy to GitHub Pages | [`50771755805`](https://github.com/MohamadAkra1/buyer-portal/actions/runs/50771755805) | `399537e` | **success**: сборка с `NEXT_PUBLIC_BASE_PATH=/buyer-portal` и публикация на GitHub Pages                                                                                                                                                                              |
+
+Хронология и честный результат:
+
+- Первый запуск CI (`50769710244`, коммит `1dfd859`) — success: Chromium + Firefox + WebKit, 93 E2E-теста; job quality — success.
+- После обновления зависимостей запуск `50770860783` (коммит `548e11d`) — **failure** в job E2E: в WebKit упал axe-тест сценария «Предложение готово» из-за контраста 4.18 у активной кнопки в момент CSS-перехода `transition-colors` (в Chromium тест был «flaky» и прошёл со второй попытки из-за гонки с анимацией). Дефект исправлен в коммите `33e3ac5`: переход цвета у кнопок сценариев убран, активная пометка «синт.» стала `text-white` (контраст 5.7:1), тест дожидается `aria-pressed="true"` перед axe. Публичный сценарий `?scenario=proposal-ready` дополнительно проверен axe на GitHub Pages — 0 нарушений.
+- Повторный запуск CI (`50771755940`, коммит `399537e`) — **success**, 93 passed, 0 failed, 0 flaky.
+- Деплой этого же коммита (`50771755805`) — success; smoke-тест публичного URL после деплоя — 31/31 PASS.
+
+Скриншоты CI/логов не прикладываются в репозиторий; статусы доступны по ссылкам на запуски (репозиторий публичный).
 
 ## 6. Доступность
 
@@ -126,7 +138,7 @@ BASE_URL=https://mohamadakra1.github.io/buyer-portal node scripts/smoke-public.m
 
 Результат: **31 / 31 PASS** — главная страница `200` по HTTPS без авторизации; заявка №853933, «Подбираем товары», «Не оплачено», 9 из 10, 131 786 ₽, 10 строк, позиция №10 «Ожидает подбора» без «0 ₽», маркировка учебных данных; скачивание PDF кнопкой (`%PDF-`, имя `invoice-demo.pdf`, SHA-256 = оригинал); прямая ссылка на PDF (`200`, `application/pdf`, SHA-256 = оригинал); переключение на `preparing-shipment` (136 786 ₽, «Оплачено», параметр в URL); возврат к исходным данным; неизвестный сценарий не ломает страницу; нет ошибок консоли; viewport 320×568, 390×844, 768×1024 без горизонтального скролла и с видимой кнопкой скачивания; несуществующий путь отдаёт `404`.
 
-Smoke выполнен на опубликованной версии кода (`548e11d`, workflow `Deploy to GitHub Pages` run `50770860705` — success): **31 / 31 PASS**, дата 2026-12-21. Дополнительно `curl` подтверждает `HTTP 200` для главной страницы и PDF (`application/pdf`).
+Smoke выполнен на опубликованной версии кода (коммит `399537e`, workflow `Deploy to GitHub Pages` run `50771755805` — success): **31 / 31 PASS**, дата 2026-12-21. Ранее тот же smoke проходил 31/31 на коммите `548e11d` (deploy run `50770860705`). Дополнительно `curl` подтверждает `HTTP 200` для главной страницы и PDF (`application/pdf`).
 
 ## 9. Адаптивность
 

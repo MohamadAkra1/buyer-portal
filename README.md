@@ -131,9 +131,16 @@ pnpm lint           # ESLint
 pnpm typecheck      # tsc --noEmit
 pnpm test           # Vitest: unit + integration (59 тестов)
 pnpm test:e2e       # Playwright: Chromium + Firefox (локально), + WebKit в CI
+pnpm audit          # аудит зависимостей: 0 уязвимостей
 ```
 
 E2E-конфиг сам собирает production-версию с `NEXT_PUBLIC_BASE_PATH=/buyer-portal`, поднимает `scripts/serve-static.mjs` на `127.0.0.1:4173` и гоняет тесты против неё. В CI (`CI=true`) добавляется проект WebKit; локально WebKit не запускался — в окружении разработки не хватало системных библиотек (нет прав на их установку).
+
+Публичная smoke-проверка (31 проверка: HTTPS, данные, PDF SHA-256, сценарии, мобильные viewport, 404):
+
+```bash
+BASE_URL=https://mohamadakra1.github.io/buyer-portal node scripts/smoke-public.mjs
+```
 
 Скриншоты для документации снимаются скриптом:
 
