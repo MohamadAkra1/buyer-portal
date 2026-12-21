@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# testing
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+
+# env files (project must not need them, but be safe)
+.env*
+!.env.example
+
+# vercel
+.vercel
