@@ -36,6 +36,12 @@ test.describe("Доступность (Accessibility / WCAG 2.2 AA)", () => {
 
   test("страница в сценарии «Предложение готово» доступна", async ({ page }) => {
     await page.goto("/?scenario=proposal-ready");
+    // Дожидаемся гидратации и применения сценария, чтобы axe проверял
+    // именно состояние «Предложение готово», а не исходный SSR-снимок.
+    await expect(page.getByRole("button", { name: /Предложение готово/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa"])

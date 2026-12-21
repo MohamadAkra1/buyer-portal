@@ -85,7 +85,7 @@ function ScenarioChip({
       type="button"
       onClick={() => onSelect(scenario.id)}
       aria-pressed={active}
-      className={`min-h-9 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+      className={`min-h-9 rounded-full border px-3.5 py-1.5 text-sm font-medium ${
         active
           ? "border-violet-600 bg-violet-600 text-white"
           : "border-violet-300 bg-white text-violet-800 hover:bg-violet-100"
@@ -94,7 +94,7 @@ function ScenarioChip({
       {scenario.label}
       {scenario.synthetic ? (
         <span
-          className={`ml-1.5 text-xs font-semibold uppercase ${active ? "text-violet-100" : "text-violet-700"}`}
+          className={`ml-1.5 text-xs font-semibold uppercase ${active ? "text-white" : "text-violet-700"}`}
           title="Сценарий содержит синтетические данные"
         >
           синт.
